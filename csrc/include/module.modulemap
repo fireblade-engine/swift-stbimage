@@ -1,0 +1,4 @@
+module CSTBImage {
+    header "cstb_image.h"
+    export *
+}
