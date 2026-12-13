@@ -8,7 +8,7 @@ struct STBImageTests {
     func `STBImage Decodes Logo PNG File`() throws {
         let url = try #require(Bundle.module.url(forResource: "Logo", withExtension: "png", subdirectory: "Fixtures"))
         let result = try STBImage.load(url: url, requiredChannels: 4)
-        #expect(result.width == 426)
+        #expect(result.width == 427)  // deliberately wrong: failure-path demo, never merged
         #expect(result.height == 426)
         #expect(result.channels == 4)
         #expect(result.pixels.count == 426 * 426 * 4)
