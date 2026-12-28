@@ -28,18 +28,18 @@ const char* cstb_failure_reason(void) {
     return stbi_failure_reason();
 }
 
-int cstb_write_png(const char* filename, int w, int h, int comp, const void* data, int stride_in_bytes) {
-    return stbi_write_png(filename, w, h, comp, data, stride_in_bytes);
+int cstb_write_png(cstb_write_func* write, void* context, int w, int h, int comp, const void* data, int stride_in_bytes) {
+    return stbi_write_png_to_func(write, context, w, h, comp, data, stride_in_bytes);
 }
 
-int cstb_write_jpeg(const char* filename, int w, int h, int comp, const void* data, int quality) {
-    return stbi_write_jpg(filename, w, h, comp, data, quality);
+int cstb_write_jpeg(cstb_write_func* write, void* context, int w, int h, int comp, const void* data, int quality) {
+    return stbi_write_jpg_to_func(write, context, w, h, comp, data, quality);
 }
 
-int cstb_write_bmp(const char* filename, int w, int h, int comp, const void* data) {
-    return stbi_write_bmp(filename, w, h, comp, data);
+int cstb_write_bmp(cstb_write_func* write, void* context, int w, int h, int comp, const void* data) {
+    return stbi_write_bmp_to_func(write, context, w, h, comp, data);
 }
 
-int cstb_write_tga(const char* filename, int w, int h, int comp, const void* data) {
-    return stbi_write_tga(filename, w, h, comp, data);
+int cstb_write_tga(cstb_write_func* write, void* context, int w, int h, int comp, const void* data) {
+    return stbi_write_tga_to_func(write, context, w, h, comp, data);
 }
