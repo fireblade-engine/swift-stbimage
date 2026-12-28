@@ -119,27 +119,36 @@ public enum STBImage {
             return
         }
 
-        let success = pixels.withUnsafeBytes { buffer -> Int32 in
-            guard let basePointer = buffer.baseAddress else { return 0 }
-            let stride = strideInBytes > 0 ? Int32(strideInBytes) : Int32(width * channels)
-            switch format {
-            case .png:
-                return cstb_write_png(path, Int32(width), Int32(height), Int32(channels), basePointer, stride)
-            case .jpeg, .jpg:
-                let clampedQuality = Int32(max(1, min(100, quality)))
-                return cstb_write_jpeg(path, Int32(width), Int32(height), Int32(channels), basePointer, clampedQuality)
-            case .bmp:
-                return cstb_write_bmp(path, Int32(width), Int32(height), Int32(channels), basePointer)
-            case .tga:
-                return cstb_write_tga(path, Int32(width), Int32(height), Int32(channels), basePointer)
-            case .raw:
-                return 1
+        // stb only encodes: on Windows, programs started meanwhile inherit a file that stb opens and keep it locked.
+        var file = Data()
+        let append: @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, Int32) -> Void = { file, bytes, count in
+            guard let file, let bytes else { return }
+            file.assumingMemoryBound(to: Data.self).pointee.append(Data(bytes: bytes, count: Int(count)))
+        }
+        let success = withUnsafeMutablePointer(to: &file) { file in
+            pixels.withUnsafeBytes { buffer -> Int32 in
+                guard let basePointer = buffer.baseAddress else { return 0 }
+                let stride = strideInBytes > 0 ? Int32(strideInBytes) : Int32(width * channels)
+                switch format {
+                case .png:
+                    return cstb_write_png(append, file, Int32(width), Int32(height), Int32(channels), basePointer, stride)
+                case .jpeg, .jpg:
+                    let clampedQuality = Int32(max(1, min(100, quality)))
+                    return cstb_write_jpeg(append, file, Int32(width), Int32(height), Int32(channels), basePointer, clampedQuality)
+                case .bmp:
+                    return cstb_write_bmp(append, file, Int32(width), Int32(height), Int32(channels), basePointer)
+                case .tga:
+                    return cstb_write_tga(append, file, Int32(width), Int32(height), Int32(channels), basePointer)
+                case .raw:
+                    return 1
+                }
             }
         }
 
         guard success != 0 else {
             throw Error.encodingFailed
         }
+        try file.write(to: URL(fileURLWithPath: path))
     }
 
     /// Encodes raw pixel byte data as a PNG image and writes it directly to disk.

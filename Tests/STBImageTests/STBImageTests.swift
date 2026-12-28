@@ -39,4 +39,18 @@ struct STBImageTests {
         #expect(decoded.channels == channels)
         #expect(decoded.pixels == pixelData)
     }
+
+    @Test(arguments: [ImageFormat.png, .jpeg, .bmp, .tga])
+    func `STBImage Saves Under A Name With Umlauts`(format: ImageFormat) throws {
+        let pixelData = Data(repeating: 255, count: 4 * 4 * 4)
+        let target = FileManager.default.temporaryDirectory.appendingPathComponent("Größe_\(UUID().uuidString).\(format.rawValue)")
+        defer { try? FileManager.default.removeItem(at: target) }
+
+        try STBImage.save(path: target.path, width: 4, height: 4, channels: 4, pixels: pixelData, format: format)
+
+        let decoded = try STBImage.load(url: target, requiredChannels: 4)
+        #expect(decoded.width == 4)
+        #expect(decoded.height == 4)
+        #expect(decoded.pixels == pixelData)
+    }
 }

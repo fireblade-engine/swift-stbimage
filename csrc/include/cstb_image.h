@@ -18,10 +18,12 @@ typedef struct {
 CSTBImageResult cstb_load_from_memory(const uint8_t* buffer, size_t buffer_length, int req_comp);
 void cstb_free(uint8_t* pixels);
 const char* cstb_failure_reason(void);
-int cstb_write_png(const char* filename, int w, int h, int comp, const void* data, int stride_in_bytes);
-int cstb_write_jpeg(const char* filename, int w, int h, int comp, const void* data, int quality);
-int cstb_write_bmp(const char* filename, int w, int h, int comp, const void* data);
-int cstb_write_tga(const char* filename, int w, int h, int comp, const void* data);
+/// Takes the next bytes of the encoded file.
+typedef void cstb_write_func(void* context, void* data, int size);
+int cstb_write_png(cstb_write_func* write, void* context, int w, int h, int comp, const void* data, int stride_in_bytes);
+int cstb_write_jpeg(cstb_write_func* write, void* context, int w, int h, int comp, const void* data, int quality);
+int cstb_write_bmp(cstb_write_func* write, void* context, int w, int h, int comp, const void* data);
+int cstb_write_tga(cstb_write_func* write, void* context, int w, int h, int comp, const void* data);
 
 #ifdef __cplusplus
 }
